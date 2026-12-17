@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A quick view of Mona's team projects, owners, activity, and priorities.">
+    <title>Project Pulse</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="dashboard" aria-labelledby="page-title">
+      <header class="dashboard-header">
+        <p class="dashboard-kicker">Mona's team overview</p>
+        <h1 id="page-title">Project Pulse</h1>
+        <p class="dashboard-intro">A clear, at-a-glance view of the work moving the team forward.</p>
+      </header>
+
+      <section class="projects-section" aria-labelledby="projects-heading">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">The latest</p>
+            <h2 id="projects-heading">Team projects</h2>
+          </div>
+          <p class="section-note">Sample project data for dashboard preview</p>
+        </div>
+        <div id="project-grid" class="project-grid" aria-live="polite" aria-busy="true">
+          <p class="loading-message">Loading project updates…</p>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const projectGrid = document.getElementById("project-grid");
+      const requiredFields = ["name", "owner", "status", "recentActivity", "priority"];
+
+      function createTextElement(tagName, className, text) {
+        const element = document.createElement(tagName);
+        element.className = className;
+        element.textContent = text;
+        return element;
+      }
+
+      function toDataSlug(value) {
+        return value.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      }
+
+      function createProjectCard(project) {
+        const card = document.createElement("article");
+        card.className = "project-card";
+
+        const top = document.createElement("div");
+        top.className = "project-card__top";
+        const status = createTextElement("span", "status-badge", project.status);
+        status.dataset.status = toDataSlug(project.status);
+        top.append(
+          createTextElement("h3", "project-card__title", project.name),
+          status
+        );
+
+        const owner = createTextElement("p", "project-card__meta", `Owned by ${project.owner}`);
+        const activity = document.createElement("div");
+        activity.className = "recent-activity";
+        activity.append(
+          createTextElement("span", "activity-label", "Recent activity"),
+          createTextElement("p", "activity-description", project.recentActivity)
+        );
+
+        const priority = document.createElement("p");
+        priority.className = "project-card__meta";
+        const priorityBadge = createTextElement("span", "priority-badge", project.priority);
+        priorityBadge.dataset.priority = toDataSlug(project.priority);
+        priority.append(
+          createTextElement("span", "priority-label", "Priority"),
+          priorityBadge
+        );
+
+        card.append(top, owner, activity, priority);
+        return card;
+      }
+
+      function showError(message) {
+        projectGrid.replaceChildren(
+          createTextElement("p", "load-error", message)
+        );
+        projectGrid.setAttribute("aria-busy", "false");
+      }
+
+      async function loadProjects() {
+        try {
+          const response = await fetch("project-data.json");
+          if (!response.ok) {
+            throw new Error(`Request failed with status ${response.status}.`);
+          }
+
+          const data = await response.json();
+          if (!data || !Array.isArray(data.projects)) {
+            throw new Error('The project data must contain a "projects" array.');
+          }
+
+          data.projects.forEach((project, index) => {
+            for (const field of requiredFields) {
+              if (typeof project?.[field] !== "string" || !project[field].trim()) {
+                throw new Error(`Project ${index + 1} is missing a valid "${field}" value.`);
+              }
+            }
+          });
+
+          if (data.projects.length === 0) {
+            projectGrid.replaceChildren(
+              createTextElement("p", "empty-message", "There are no projects to show yet.")
+            );
+          } else {
+            projectGrid.replaceChildren(...data.projects.map(createProjectCard));
+          }
+          projectGrid.setAttribute("aria-busy", "false");
+        } catch (error) {
+          console.error("Unable to load Project Pulse data:", error);
+          showError(`Project updates could not be loaded. ${error.message}`);
+        }
+      }
+
+      loadProjects();
+    </script>
+  </body>
+</html>

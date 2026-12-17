@@ -1,0 +1,32 @@
+{
+  "projects": [
+    {
+      "name": "Contributor Portal",
+      "owner": "Mona",
+      "status": "On track",
+      "recentActivity": "The onboarding flow is ready for team feedback.",
+      "priority": "High"
+    },
+    {
+      "name": "Documentation Refresh",
+      "owner": "Avery Chen",
+      "status": "In progress",
+      "recentActivity": "Updated the setup guide and reviewed two quick-start pages.",
+      "priority": "Medium"
+    },
+    {
+      "name": "Community Events",
+      "owner": "Jordan Lee",
+      "status": "At risk",
+      "recentActivity": "Venue confirmation is still pending for the next meetup.",
+      "priority": "High"
+    },
+    {
+      "name": "Accessibility Improvements",
+      "owner": "Sam Rivera",
+      "status": "In progress",
+      "recentActivity": "Keyboard navigation fixes are ready for a final pass.",
+      "priority": "Medium"
+    }
+  ]
+}
